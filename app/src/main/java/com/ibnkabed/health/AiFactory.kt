@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 
 /** The contest build: Firebase AI Logic hybrid inference (Gemini Nano on the phone first, Gemini in the cloud otherwise). */
@@ -109,7 +110,7 @@ class HybridHealthAi(context: Context) : HealthAi {
             $history
         """.trimIndent()
         val r = model().generateContent(prompt)
-        return AiAnswer(r.text?.trim().orEmpty(), onDevice(r))
+        return AiAnswer(clean(r.text), onDevice(r))
     }
 
     override suspend fun visitBrief(ruleSummary: String, language: String): AiAnswer {
@@ -120,38 +121,51 @@ class HybridHealthAi(context: Context) : HealthAi {
             $ruleSummary
         """.trimIndent()
         val r = model().generateContent(prompt)
-        return AiAnswer(r.text?.trim().orEmpty(), onDevice(r))
+        return AiAnswer(clean(r.text), onDevice(r))
     }
 
     override suspend fun readReport(photo: Bitmap): Pair<List<LabResult>, Boolean> {
-        val schema = Schema.array(Schema.obj(
-            properties = mapOf(
-                "test" to Schema.string(), "value" to Schema.double(), "unit" to Schema.string(),
-                "low" to Schema.double(), "high" to Schema.double(), "date" to Schema.string(),
-            ),
-            optionalProperties = listOf("low", "high", "date", "unit"),
+        // Every field is a plain string the model copies from the paper; the app parses numbers and limits itself.
+        val schema = Schema.obj(mapOf(
+            "sample_date" to Schema.string(),
+            "results" to Schema.array(Schema.obj(mapOf(
+                "test" to Schema.string(), "value" to Schema.string(), "unit" to Schema.string(), "range" to Schema.string(),
+            ))),
         ))
         val r = model(schema).generateContent(content {
             image(photo)
             text("""
-                This is a photo of a medical lab report. List every test result printed on it.
-                For each: the test name as printed, the numeric result, the unit, the reference range low and high limits if printed,
-                and the sample date as YYYY-MM-DD if printed. Skip anything that is not a numeric result. Do not invent values.
+                This is a photo of a medical lab report. Copy every numeric test result printed on it, exactly as printed.
+                test = the test name; value = the result number only; unit = the unit only (for example g/dL);
+                range = the reference range text as printed (for example "13.5 - 17.5" or "< 100"), or "" if none.
+                sample_date = the sample collection date as YYYY-MM-DD, or "" if none. Do not invent anything.
             """.trimIndent())
         })
-        val arr = JSONArray(r.text ?: "[]")
-        val today = LocalDate.now()
+        val root = JSONObject(r.text ?: "{}")
+        val date = runCatching { LocalDate.parse(root.optString("sample_date")) }.getOrDefault(LocalDate.now())
+        val arr = root.optJSONArray("results") ?: JSONArray()
+        val num = Regex("""-?\d+(?:[.,]\d+)?""")
         val list = (0 until arr.length()).mapNotNull { i ->
             val o = arr.getJSONObject(i)
             runCatching {
-                LabResult(test = o.getString("test").trim(), value = o.getDouble("value"), unit = o.optString("unit"),
-                    low = if (o.has("low") && !o.isNull("low")) o.getDouble("low") else null,
-                    high = if (o.has("high") && !o.isNull("high")) o.getDouble("high") else null,
-                    date = runCatching { LocalDate.parse(o.optString("date")) }.getOrDefault(today))
+                val value = num.find(o.getString("value"))!!.value.replace(',', '.').toDouble()
+                val range = o.optString("range")
+                val nums = num.findAll(range.replace(Regex("""(\d)\s*-\s*(\d)"""), "$1 $2")).map { it.value.replace(',', '.').toDouble() }.toList()
+                val (low, high) = when {
+                    nums.size >= 2 -> nums[0] to nums[1]
+                    nums.size == 1 && (range.contains('<') || range.contains('≤')) -> null to nums[0]
+                    nums.size == 1 && (range.contains('>') || range.contains('≥')) -> nums[0] to null
+                    else -> null to null
+                }
+                LabResult(test = o.getString("test").trim(), value = value, unit = o.optString("unit").trim(),
+                    low = low, high = high, date = date)
             }.getOrNull()
         }
         return list to onDevice(r)
     }
+
+    /** Answers are shown as plain text: drop markdown emphasis and turn list stars into bullets. */
+    private fun clean(s: String?) = s.orEmpty().replace("**", "").replace(Regex("\\*([^*\\n]+)\\*"), "$1").replace(Regex("(?m)^\\s*[*-]\\s+"), "• ").trim()
 
     companion object {
         const val CLOUD_MODEL = "cloud_model"

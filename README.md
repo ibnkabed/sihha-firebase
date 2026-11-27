@@ -21,11 +21,6 @@ Every answer shows its source on screen: **On-device · Gemini Nano** or **Cloud
 - **App Check**: enforced for AI Logic; the debug provider is installed for the contest build.
 - **Remote Config**: `cloud_model` and `inference_mode` can switch the cloud model or the hybrid mode without a new release.
 
-## Two builds from one codebase
-
-- `contest` flavor — the hybrid AI version described above (application id `com.ibnkabed.health.hybrid`).
-- `huawei` flavor — the same app with no AI and no Google services, for HUAWEI AppGallery.
-
 ## Build
 
 Requirements: JDK 17, Android SDK 36.
@@ -38,7 +33,7 @@ Requirements: JDK 17, Android SDK 36.
    projectId=...
    senderId=...
    ```
-3. `./gradlew assembleContestDebug` (or `gradle assembleContestDebug`), install, and register the App Check debug token printed in logcat in the Firebase console.
+3. `./gradlew assembleDebug` (or `gradle assembleDebug`), install, and register the App Check debug token printed in logcat in the Firebase console.
 
 On-device inference needs a phone supported by the ML Kit Prompt API (Gemini Nano). Everywhere else the app answers from the cloud through the same code path.
 

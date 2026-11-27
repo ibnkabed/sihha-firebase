@@ -240,12 +240,16 @@ fun HistoryChart(s: TestSeries, modifier: Modifier) {
     Canvas(modifier) {
         val v = s.results.map { it.value }
         val r = s.latest
-        val all = v + listOfNotNull(r.low, r.high)
-        val lo = all.min() * 0.95; val hi = all.max() * 1.05; val span = (hi - lo).takeIf { it > 0 } ?: 1.0
+        // Scale to the values; a range limit is drawn only when it is near them (a limit of 400 would flatten values of 30).
+        val vSpan = (v.max() - v.min()).takeIf { it > 0 } ?: (v.max() * 0.2).coerceAtLeast(1.0)
+        val near = listOfNotNull(r.low, r.high).filter { it >= v.min() - 2 * vSpan && it <= v.max() + 2 * vSpan }
+        val all = v + near
+        val pad = ((all.max() - all.min()).takeIf { it > 0 } ?: vSpan) * 0.15
+        val lo = all.min() - pad; val hi = all.max() + pad; val span = (hi - lo).takeIf { it > 0 } ?: 1.0
         fun y(x: Double) = size.height - (size.height * ((x - lo) / span)).toFloat()
         if (r.low != null || r.high != null) {
-            val top = y(r.high ?: hi); val bottom = y(r.low ?: lo)
-            drawRect(band, Offset(0f, top), Size(size.width, bottom - top))
+            val top = y(minOf(r.high ?: hi, hi)).coerceAtLeast(0f); val bottom = y(maxOf(r.low ?: lo, lo)).coerceAtMost(size.height)
+            if (bottom > top) drawRect(band, Offset(0f, top), Size(size.width, bottom - top))
         }
         drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height))
         val pts = v.mapIndexed { i, x -> Offset(if (v.size == 1) size.width / 2 else size.width * i / (v.size - 1), y(x)) }

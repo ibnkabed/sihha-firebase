@@ -8,3 +8,4 @@ firebase.properties
 *.jks
 .idea/
 *.iml
+exports/
