@@ -46,6 +46,12 @@ class HybridHealthAi(context: Context) : HealthAi {
                 .setProjectId(BuildConfig.FB_PROJECT_ID).setGcmSenderId(BuildConfig.FB_SENDER_ID).build())
         }
         // App Check protects the Gemini API; the contest accepts the debug provider.
+        // The App Check debug provider keeps its secret in these preferences; a pre-registered token is seeded once.
+        if (BuildConfig.APPCHECK_TOKEN.isNotBlank()) {
+            val prefs = context.getSharedPreferences("com.google.firebase.appcheck.debug.store." + FirebaseApp.getInstance().persistenceKey, Context.MODE_PRIVATE)
+            if (!prefs.contains("com.google.firebase.appcheck.debug.DEBUG_SECRET"))
+                prefs.edit().putString("com.google.firebase.appcheck.debug.DEBUG_SECRET", BuildConfig.APPCHECK_TOKEN).apply()
+        }
         Firebase.appCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance())
         // Remote Config can switch the cloud model or the inference mode without a new build.
         Firebase.remoteConfig.setDefaultsAsync(mapOf(CLOUD_MODEL to "gemini-3.5-flash-lite", MODE to "PREFER_ON_DEVICE"))

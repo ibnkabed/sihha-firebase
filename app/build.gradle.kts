@@ -45,6 +45,8 @@ android {
             buildConfigField("String", "FB_APP_ID", fbValue("appId"))
             buildConfigField("String", "FB_PROJECT_ID", fbValue("projectId"))
             buildConfigField("String", "FB_SENDER_ID", fbValue("senderId"))
+            // A debug token registered in App Check, so a judge's install works without registering its own (not in Git).
+            buildConfigField("String", "APPCHECK_TOKEN", fbValue("appCheckDebugToken"))
         }
     }
 
