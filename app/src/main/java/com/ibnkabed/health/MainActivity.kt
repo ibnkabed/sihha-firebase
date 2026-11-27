@@ -50,7 +50,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val store = Store(this)
         val ai = AiFactory.create(applicationContext)
-        setContent { HealthTheme { App(store, ai) } }
+        val wellness = Wellness(this)
+        val source = healthSource(applicationContext)
+        setContent { HealthTheme { App(store, wellness, source, ai) } }
     }
 }
 
@@ -68,12 +70,12 @@ fun HealthTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
-private enum class Tab { RESULTS, MEDS, VISIT, ABOUT }
+private enum class Tab { HOME, RESULTS, DATA, MEDS, MORE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(store: Store, ai: HealthAi?) {
-    var tab by remember { mutableStateOf(Tab.RESULTS) }
+fun App(store: Store, wellness: Wellness, source: HealthSource?, ai: HealthAi?) {
+    var tab by remember { mutableStateOf(Tab.HOME) }
     var open by remember { mutableStateOf<String?>(null) }
     var adding by remember { mutableStateOf<String?>(null) }   // "" = new test, name = add to that test
     var scanned by remember { mutableStateOf<List<LabResult>?>(null) }
@@ -89,23 +91,25 @@ fun App(store: Store, ai: HealthAi?) {
             bottomBar = {
                 NavigationBar {
                     listOf(
-                        Triple(Tab.RESULTS, Icons.Filled.Science, R.string.tab_results),
-                        Triple(Tab.MEDS, Icons.Filled.Medication, R.string.tab_meds),
-                        Triple(Tab.VISIT, Icons.Filled.Assignment, R.string.tab_visit),
-                        Triple(Tab.ABOUT, Icons.Filled.Info, R.string.tab_about),
+                        Triple(Tab.HOME, Icons.Filled.Home, tr("Home", "الرئيسية")),
+                        Triple(Tab.RESULTS, Icons.Filled.Science, tr("Results", "التحاليل")),
+                        Triple(Tab.DATA, Icons.Filled.MonitorHeart, tr("Data", "البيانات")),
+                        Triple(Tab.MEDS, Icons.Filled.Medication, tr("Meds", "الأدوية")),
+                        Triple(Tab.MORE, Icons.Filled.Menu, tr("More", "المزيد")),
                     ).forEach { (t, icon, label) ->
                         NavigationBarItem(selected = tab == t, onClick = { tab = t },
-                            icon = { Icon(icon, null) }, label = { Text(stringResource(label)) })
+                            icon = { Icon(icon, null) }, label = { Text(label, maxLines = 1) })
                     }
                 }
             },
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 when (tab) {
+                    Tab.HOME -> HomeScreen(store, wellness, onOpenTest = { open = it }, onTab = { tab = Tab.entries[it] })
                     Tab.RESULTS -> ResultsScreen(store, ai, onOpen = { open = it }, onAdd = { adding = "" }, onScanned = { scanned = it })
+                    Tab.DATA -> DataScreen(wellness, source)
                     Tab.MEDS -> MedsScreen(store)
-                    Tab.VISIT -> VisitScreen(store, ai)
-                    Tab.ABOUT -> AboutScreen(store, ai)
+                    Tab.MORE -> MoreScreen(store, wellness, ai)
                 }
             }
         }

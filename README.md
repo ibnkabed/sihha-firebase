@@ -6,6 +6,10 @@ Sihha (Arabic for *health*) keeps your lab results, medications and supplements 
 
 Built for **#BuildHybridAI 2026** with the **Firebase AI Logic hybrid inference SDK**: health data is personal, so every AI request is sent to **Gemini Nano on the phone first** and only falls back to **Gemini in the cloud** when the phone has no on-device model.
 
+## Sections
+
+Home (at a glance) · Results · **Data** — steps, sleep, heart rate, resting heart rate, exercise, blood oxygen and breathing from **Android Health Connect** (any watch or phone app that writes to it), with week and 30-day views, or an imported file · Meds and supplements · More: reports and the doctor brief, coming-up tests and follow-ups, medical profile, about.
+
 ## What the AI does
 
 | Feature | Input | Output | Where it runs |
