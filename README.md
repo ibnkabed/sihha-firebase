@@ -1,5 +1,7 @@
 # Sihha — your lab results, explained on your phone
 
+**Demo video:** https://youtu.be/gyaxU0T2CV8 · **APK:** https://github.com/ibnkabed/sihha/releases/tag/v1.0
+
 Sihha (Arabic for *health*) keeps your lab results, medications and supplements on your Android phone, flags values outside your own lab's range, charts how each test moves over time, and prepares a summary for your next doctor visit. It does not diagnose or recommend treatment.
 
 Built for **#BuildHybridAI 2026** with the **Firebase AI Logic hybrid inference SDK**: health data is personal, so every AI request is sent to **Gemini Nano on the phone first** and only falls back to **Gemini in the cloud** when the phone has no on-device model.
