@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A white heart with a pulse line cut out of it, as on the owner's Health tray icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,80 C54,80 30,66 30,47 C30,38 37,32 44,32 C49,32 52,35 54,38 C56,35 59,32 64,32 C71,32 78,38 78,47 C78,66 54,80 54,80 Z" />
+    <path android:strokeColor="#FF117A5B" android:strokeWidth="3.4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,54 L44,54 L47.5,47 L51.5,61 L56,43 L60,57 L63,52 L78,52" />
+</vector>
