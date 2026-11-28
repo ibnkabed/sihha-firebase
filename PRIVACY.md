@@ -20,7 +20,7 @@ Last updated: November 27, 2026. Applies to Sihha on HUAWEI AppGallery and to th
 Sihha does not diagnose or recommend treatment. Medical decisions stay with your doctor.
 
 ## Contact
-Open an issue at https://github.com/ibnkabed/sihha/issues
+Open an issue at https://github.com/ibnkabed/sihha-firebase/issues
 
 ---
 

@@ -9,7 +9,7 @@ Last updated: November 28, 2026. Applies to Sihha on HUAWEI AppGallery and to th
 5. **No warranty.** The app is provided "as is", without warranty of any kind. To the extent the law allows, the developer is not liable for any loss arising from its use, including wrong or missing values.
 6. **Open source.** The source code is published under the MIT License (see [LICENSE](LICENSE)).
 7. **Changes.** These terms may change with new versions; the date above shows the latest one. Continuing to use the app means you accept the current terms.
-8. **Contact.** Open an issue at https://github.com/ibnkabed/sihha/issues
+8. **Contact.** Open an issue at https://github.com/ibnkabed/sihha-firebase/issues
 
 ---
 
@@ -24,4 +24,4 @@ Last updated: November 28, 2026. Applies to Sihha on HUAWEI AppGallery and to th
 5. **بلا ضمان:** يُقدَّم التطبيق «كما هو» بلا ضمان، ولا يتحمّل المطوّر في حدود ما يسمح به النظام أي خسارة من استعماله، ومنها القيم الخاطئة أو الناقصة.
 6. **مفتوح المصدر:** الشيفرة منشورة برخصة MIT (انظر [LICENSE](LICENSE)).
 7. **التغييرات:** قد تتغيّر هذه الشروط مع الإصدارات الجديدة، والتاريخ أعلاه يبيّن آخرها، واستمرارك في الاستعمال قبول لها.
-8. **التواصل:** افتح بلاغًا في https://github.com/ibnkabed/sihha/issues
+8. **التواصل:** افتح بلاغًا في https://github.com/ibnkabed/sihha-firebase/issues

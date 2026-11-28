@@ -1,6 +1,6 @@
 # Sihha — your lab results, explained on your phone
 
-**Demo video:** https://youtu.be/sEvQlU1go7s · **APK:** https://github.com/ibnkabed/sihha/releases/tag/v1.0
+**Demo video:** https://youtu.be/sEvQlU1go7s · **APK:** https://github.com/ibnkabed/sihha-firebase/releases/tag/v1.0
 
 Sihha (Arabic for *health*) keeps your lab results, medications and supplements on your Android phone, flags values outside your own lab's range, charts how each test moves over time, and prepares a summary for your next doctor visit. It does not diagnose or recommend treatment.
 
